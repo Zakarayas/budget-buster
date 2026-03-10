@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Buster — Settlement Financial Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f0f2f5;
+      color: #1a1d21;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .back-link {
+      display: inline-block;
+      font-size: 0.9rem;
+      color: #2b6cb0;
+      text-decoration: none;
+      margin-bottom: 0.75rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+    header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #2c5282;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; color: #1a365d; }
+    .subtitle { font-size: 0.95rem; color: #4a5568; margin-top: 0.25rem; }
+    .period { font-size: 0.85rem; color: #718096; margin-top: 0.25rem; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .summary-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border-left: 4px solid #cbd5e0;
+    }
+    .summary-card.revenue { border-left-color: #2b6cb0; }
+    .summary-card.expenses { border-left-color: #c53030; }
+    .summary-card.surplus { border-left-color: #276749; }
+    .summary-card.health { border-left-color: #744210; }
+    .summary-card .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #718096;
+      margin-bottom: 0.35rem;
+    }
+    .summary-card .value { font-size: 1.5rem; font-weight: 700; color: #1a202c; }
+    .summary-card .value.positive { color: #276749; }
+    .summary-card .value.negative { color: #c53030; }
+    .summary-card .change { font-size: 0.8rem; margin-top: 0.35rem; }
+    .summary-card .change.up { color: #276749; }
+    .summary-card .change.down { color: #c53030; }
+    .summary-card:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .health-badge {
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      margin-top: 0.35rem;
+    }
+    .health-badge.stable { background: #c6f6d5; color: #276749; }
+    .health-badge.at-risk { background: #feebc8; color: #744210; }
+    .health-badge.critical { background: #fed7d7; color: #c53030; }
+    .change-indicator.has-change { animation: pulse-subtle 1.5s ease-in-out; }
+    @keyframes pulse-subtle { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+    .section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a365d;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .section-desc { font-size: 0.85rem; color: #4a5568; margin-bottom: 1rem; line-height: 1.4; }
+    .revenue-grid {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 1rem;
+      width: 100%;
+      justify-content: center;
+    }
+    .revenue-item {
+      flex: 1 1 160px;
+      min-width: 160px;
+      max-width: 220px;
+      padding: 0.75rem;
+      background: #f0fff4;
+      border-radius: 8px;
+      border: 1px solid #9ae6b4;
+    }
+    .revenue-item .name { font-size: 0.85rem; font-weight: 600; color: #2d3748; margin-bottom: 0.35rem; }
+    .revenue-item .amount { font-size: 1.1rem; font-weight: 700; color: #1a202c; }
+    .revenue-item .pct { font-size: 0.75rem; color: #718096; margin-top: 0.2rem; }
+    .revenue-item .change { font-size: 0.75rem; margin-top: 0.35rem; }
+    .revenue-item .change.up { color: #276749; }
+    .revenue-item .change.down { color: #c53030; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .metric-card {
+      padding: 1rem;
+      background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%);
+      border-radius: 8px;
+      border: 1px solid #bee3f8;
+    }
+    .metric-card .name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #2b6cb0;
+      margin-bottom: 0.5rem;
+    }
+    .metric-card .value { font-size: 1.35rem; font-weight: 700; color: #1a202c; }
+    .metric-card .detail { font-size: 0.8rem; color: #4a5568; margin-top: 0.25rem; }
+
+    .summary-row2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .summary-row2 .summary-card { margin-bottom: 0; }
+    .summary-card.debt { border-left-color: #553c9a; }
+    .summary-card.debt-service { border-left-color: #805ad5; }
+    .summary-card.rev-per-capita { border-left-color: #2b6cb0; }
+    .summary-card.operating-margin { border-left-color: #276749; }
+
+    .budget-vs-actual { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .budget-item { padding: 1rem; background: #f7fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .budget-item .label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #718096; margin-bottom: 0.35rem; }
+    .budget-item .value { font-size: 1.25rem; font-weight: 700; color: #1a202c; }
+    .budget-item .bar { height: 8px; background: #e2e8f0; border-radius: 4px; margin-top: 0.5rem; overflow: hidden; }
+    .budget-item .bar-fill { height: 100%; border-radius: 4px; }
+    .budget-item .bar-fill.rev { background: #2b6cb0; }
+    .budget-item .bar-fill.exp { background: #c53030; }
+
+    .trend-section { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .trend-chart-wrap { flex: 1; min-width: 280px; max-width: 480px; }
+    .trend-chart-wrap svg { display: block; width: 100%; height: auto; min-height: 160px; }
+    .trend-chart-line { fill: none; stroke: #2b6cb0; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .trend-chart-line.negative { stroke: #c53030; }
+    .trend-chart-area { fill: rgba(43, 108, 176, 0.1); }
+    .trend-chart-area.negative { fill: rgba(197, 48, 48, 0.08); }
+    .trend-axis { stroke: #e2e8f0; stroke-width: 1; }
+    .trend-label { font-size: 0.7rem; fill: #718096; font-family: 'DM Sans', sans-serif; }
+    .trend-verdict { font-size: 0.9rem; font-weight: 600; padding: 0.35rem 0.6rem; border-radius: 6px; flex-shrink: 0; }
+    .trend-verdict.improving { background: #c6f6d5; color: #276749; }
+    .trend-verdict.declining { background: #fed7d7; color: #c53030; }
+    .trend-verdict.stable { background: #e2e8f0; color: #4a5568; }
+
+    .revenue-with-pie { display: flex; flex-direction: column; gap: 1.5rem; align-items: center; width: 100%; }
+    .revenue-pie-wrap { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+    .revenue-pie-wrap svg { display: block; }
+    .revenue-pie-legend { list-style: none; margin-top: 0.75rem; }
+    .revenue-pie-legend li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.35rem; }
+    .revenue-pie-legend .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+    .expenses-with-pie { display: flex; flex-direction: column; gap: 1.5rem; align-items: center; width: 100%; }
+    .expenses-pie-wrap { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+    .expenses-pie-wrap svg { display: block; }
+    .expenses-pie-legend { list-style: none; margin-top: 0.75rem; }
+    .expenses-pie-legend li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.35rem; }
+    .expenses-pie-legend .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .expenses-grid { display: flex; flex-direction: row; flex-wrap: wrap; gap: 1rem; width: 100%; justify-content: center; }
+    .expense-item {
+      flex: 1 1 160px;
+      min-width: 160px;
+      max-width: 220px;
+      padding: 0.75rem;
+      background: #fef2f2;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+    }
+    .expense-item .name { font-size: 0.85rem; font-weight: 600; color: #2d3748; margin-bottom: 0.35rem; }
+    .expense-item .amount { font-size: 1.1rem; font-weight: 700; color: #1a202c; }
+    .expense-item .pct { font-size: 0.75rem; color: #718096; margin-top: 0.2rem; }
+
+    .breadcrumb {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-bottom: 0.5rem;
+    }
+    .breadcrumb a { color: #2b6cb0; text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { color: #4a5568; }
+    .section-empty {
+      font-size: 0.9rem;
+      color: #718096;
+      font-style: italic;
+      padding: 1rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .summary-row2 { grid-template-columns: 1fr 1fr; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .budget-vs-actual { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; padding: 0.5rem; }
+      .back-link { display: none; }
+      .breadcrumb { margin-bottom: 0.25rem; }
+      .section, .summary-card { break-inside: avoid; }
+      .revenue-item, .expense-item, .metric-card, .budget-item { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" id="backLink" href="index.html">← Back to county</a>
+    <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb"></nav>
+    <header>
+      <h1><a href="index.html" style="color:inherit;text-decoration:none;">Budget Buster</a></h1>
+      <p class="subtitle" id="subtitle">Settlement Financial Overview</p>
+      <p class="period" id="period"></p>
+    </header>
+    <section class="summary" id="summary"></section>
+    <section class="summary-row2" id="summaryRow2"></section>
+    <section class="section">
+      <h2 class="section-title">Budget vs actual (YTD)</h2>
+      <div class="budget-vs-actual" id="budgetVsActual"></div>
+    </section>
+    <section class="section" id="trendSection">
+      <!-- Charts: SVG is inline so charts render even when script runs in strict/file contexts. Script only fills path/points; do not recreate charts entirely in JS or they may not show. -->
+      <h2 class="section-title">Multi-year surplus trend</h2>
+      <div class="trend-section" id="trendContent">
+        <div class="trend-chart-wrap">
+          <svg id="trendChartSvg" viewBox="0 0 400 180" width="400" height="180" xmlns="http://www.w3.org/2000/svg">
+            <line id="trendAxis1" x1="48" y1="20" x2="48" y2="148" stroke="#e2e8f0" stroke-width="1"/>
+            <line id="trendAxis2" x1="48" y1="148" x2="328" y2="148" stroke="#e2e8f0" stroke-width="1"/>
+            <path id="trendAreaPath" fill="rgba(43,108,176,0.1)" d=""/>
+            <polyline id="trendLinePath" fill="none" stroke="#2b6cb0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points=""/>
+          </svg>
+        </div>
+        <span class="trend-verdict stable" id="trendVerdict">—</span>
+      </div>
+    </section>
+    <section class="section">
+      <!-- Pie chart: SVG container in HTML; script only adds slice paths and legend. Same pattern as trend chart above. -->
+      <h2 class="section-title">Revenue by source</h2>
+      <div class="revenue-with-pie">
+        <div class="revenue-pie-wrap" id="revenuePieWrap">
+          <svg id="revenuePieSvg" viewBox="0 0 200 200" width="280" height="280" xmlns="http://www.w3.org/2000/svg"></svg>
+          <ul class="revenue-pie-legend" id="revenuePieLegend"></ul>
+        </div>
+        <div class="revenue-grid" id="revenueGrid"></div>
+      </div>
+    </section>
+    <section class="section">
+      <h2 class="section-title">Expenses by source</h2>
+      <div class="expenses-with-pie">
+        <div class="expenses-pie-wrap" id="expensesPieWrap">
+          <svg id="expensesPieSvg" viewBox="0 0 200 200" width="280" height="280" xmlns="http://www.w3.org/2000/svg"></svg>
+          <ul class="expenses-pie-legend" id="expensesPieLegend"></ul>
+        </div>
+        <div class="expenses-grid" id="expensesGrid"></div>
+      </div>
+    </section>
+    <section class="section">
+      <h2 class="section-title">Population & compliance</h2>
+      <p class="section-desc">Headcount, demographic trend, and the order & compliance index (0–100) for public safety and governance.</p>
+      <div class="metrics-grid" id="metricsGrid"></div>
+    </section>
+  </div>
+  <script src="data.js"></script>
+  <script>
+    (function() {
+    var d = typeof BUDGET_BUSTER_DATA !== "undefined" ? BUDGET_BUSTER_DATA : null;
+    if (!d || !d.settlements) {
+      document.body.innerHTML = "<div class=\"container\"><p style=\"color:#c53030;margin:1rem 0;\">Data failed to load. Open from a web server or ensure data.js is in the same folder.</p><a href=\"index.html\">Back to state</a></div>";
+      return;
+    }
+    var params = new URLSearchParams(window.location.search);
+    var id = params.get("s") || "lakeside";
+    var d = BUDGET_BUSTER_DATA;
+    if (!d.settlements[id]) id = "lakeside";
+    var s = d.settlements[id];
+    var countyId = "green";
+    if (d.counties) {
+      for (var cid in d.counties) {
+        if ((d.counties[cid].settlements || []).indexOf(id) !== -1) {
+          countyId = cid;
+          break;
+        }
+      }
+    }
+    var countyName = d.counties && d.counties[countyId] ? d.counties[countyId].name : "County";
+    var period = d.state && d.state.period ? d.state.period : "FY 2025 (YTD)";
+    var stateIdForBreadcrumb = "";
+    var stateNameForBreadcrumb = "";
+    if (d.states) {
+      for (var sid in d.states) {
+        if ((d.states[sid].counties || []).indexOf(countyId) !== -1) {
+          stateIdForBreadcrumb = sid;
+          stateNameForBreadcrumb = d.states[sid].name || sid;
+          break;
+        }
+      }
+    }
+
+    document.title = "Budget Buster — " + s.name + " Financial Overview";
+    document.getElementById("subtitle").textContent = s.name + " — Settlement Financial Overview";
+    document.getElementById("period").textContent = "Fiscal period: " + period;
+    var backEl = document.getElementById("backLink");
+    backEl.href = "county.html?c=" + countyId + (stateIdForBreadcrumb ? "&st=" + stateIdForBreadcrumb : "");
+    backEl.textContent = "← Back to " + countyName + (stateNameForBreadcrumb ? " (" + stateNameForBreadcrumb + ")" : "");
+    var breadEl = document.getElementById("breadcrumb");
+    if (breadEl) {
+      var bc = '<a href="index.html">Federal</a>';
+      if (stateIdForBreadcrumb) bc += ' &gt; <a href="state.html?st=' + stateIdForBreadcrumb + '">' + stateNameForBreadcrumb + '</a>';
+      bc += ' &gt; <a href="county.html?c=' + countyId + (stateIdForBreadcrumb ? '&st=' + stateIdForBreadcrumb : '') + '">' + countyName + '</a> &gt; <span>' + s.name + '</span>';
+      breadEl.innerHTML = bc;
+    }
+
+    var revCh = s.revenueChange >= 0 ? "up" : "down";
+    var expCh = s.expensesChange <= 0 ? "down" : "up";
+    var revSym = s.revenueChange >= 0 ? "↑" : "↓";
+    var expSym = s.expensesChange <= 0 ? "↓" : "↑";
+    var surplusStr = s.surplus >= 0 ? "+$" + s.surplus + "M" : "-$" + Math.abs(s.surplus) + "M";
+    var healthLabel = s.health === "stable" ? "Stable" : s.health === "at-risk" ? "At risk" : "Critical";
+
+    document.getElementById("summary").innerHTML =
+      '<div class="summary-card revenue"><div class="label">Total Revenue</div><div class="value">$' + s.revenue + 'M</div><div class="change change-indicator ' + revCh + ' has-change">' + revSym + ' ' + Math.abs(s.revenueChange) + '% vs prior period</div></div>' +
+      '<div class="summary-card expenses"><div class="label">Total Expenses</div><div class="value">$' + s.expenses + 'M</div><div class="change change-indicator ' + expCh + ' has-change">' + expSym + ' ' + Math.abs(s.expensesChange) + '% vs prior period</div></div>' +
+      '<div class="summary-card surplus"><div class="label">Surplus / (Deficit)</div><div class="value ' + (s.surplus >= 0 ? "positive" : "negative") + '">' + surplusStr + '</div><div class="change ' + (s.surplus >= 0 ? "up" : "down") + '">↑ from $' + s.surplusChange + 'M</div></div>' +
+      '<div class="summary-card health"><div class="label">Financial Health</div><span class="health-badge ' + s.health + '">' + healthLabel + '</span></div>';
+
+    var revPerCap = s.population > 0 ? (s.revenue * 1e6 / s.population) : 0;
+    var marginPct = s.revenue > 0 ? (s.surplus / s.revenue * 100) : 0;
+    var debt = s.debt != null ? s.debt : 0;
+    var debtService = s.debtService != null ? s.debtService : 0;
+    document.getElementById("summaryRow2").innerHTML =
+      '<div class="summary-card rev-per-capita"><div class="label">Revenue per capita</div><div class="value">$' + Math.round(revPerCap).toLocaleString() + '</div><div class="change">Per resident, annualized</div></div>' +
+      '<div class="summary-card operating-margin"><div class="label">Operating margin</div><div class="value ' + (marginPct >= 0 ? "positive" : "negative") + '">' + marginPct.toFixed(1) + '%</div><div class="change">Surplus ÷ revenue</div></div>' +
+      '<div class="summary-card debt"><div class="label">Total debt</div><div class="value">$' + debt.toFixed(1) + 'M</div></div>' +
+      '<div class="summary-card debt-service"><div class="label">Debt service</div><div class="value">$' + debtService.toFixed(2) + 'M</div><div class="change">' + (s.revenue > 0 ? (debtService / s.revenue * 100).toFixed(1) + '% of revenue' : '') + '</div></div>';
+
+    var revBudget = s.revenueBudget != null ? s.revenueBudget : s.revenue;
+    var expBudget = s.expensesBudget != null ? s.expensesBudget : s.expenses;
+    var revPct = revBudget > 0 ? Math.min(100, Math.round(s.revenue / revBudget * 100)) : 0;
+    var expPct = expBudget > 0 ? Math.round(s.expenses / expBudget * 100) : 0;
+    document.getElementById("budgetVsActual").innerHTML =
+      '<div class="budget-item"><div class="label">Revenue vs budget</div><div class="value">' + revPct + '% of budget</div><div class="bar"><div class="bar-fill rev" style="width:' + Math.min(100, revPct) + '%"></div></div></div>' +
+      '<div class="budget-item"><div class="label">Expenses vs budget</div><div class="value">' + expPct + '% of budget</div><div class="bar"><div class="bar-fill exp" style="width:' + Math.min(100, expPct) + '%"></div></div></div>';
+
+    var history = s.surplusHistory && s.surplusHistory.length ? s.surplusHistory : [];
+    var allSurplus = history.concat([s.surplus]);
+    var yearLabels = [];
+    for (var i = 0; i < allSurplus.length; i++) yearLabels.push('FY' + (22 + i));
+    var maxSur = Math.max.apply(null, allSurplus.filter(function(x) { return x > 0; }).concat([1]));
+    var minSur = Math.min.apply(null, allSurplus);
+    var range = maxSur - minSur; if (range <= 0) range = 1;
+    var padLeft = 48, padRight = 24, padTop = 20, padBottom = 32;
+    var chartW = 400 - padLeft - padRight, chartH = 160 - padTop - padBottom;
+    var n = allSurplus.length;
+    var xScale = n > 1 ? chartW / (n - 1) : 0;
+    var zeroY = minSur <= 0 && maxSur >= 0 ? padTop + (maxSur / range) * chartH : null;
+    var points = [];
+    var areaPoints = 'M' + padLeft + ',' + (padTop + chartH) + ' ';
+    for (var i = 0; i < n; i++) {
+      var x = padLeft + (n > 1 ? i * xScale : chartW / 2);
+      var y = padTop + chartH - (allSurplus[i] - minSur) / range * chartH;
+      points.push(x + ',' + y);
+      areaPoints += 'L' + x + ',' + y + ' ';
+    }
+    areaPoints += 'L' + (padLeft + (n > 1 ? (n - 1) * xScale : chartW / 2)) + ',' + (padTop + chartH) + ' Z';
+    var lineClass = allSurplus[n - 1] >= 0 ? 'trend-chart-line' : 'trend-chart-line negative';
+    var areaClass = allSurplus[n - 1] >= 0 ? 'trend-chart-area' : 'trend-chart-area negative';
+    var verdict = 'stable';
+    if (allSurplus.length >= 2) {
+      var last = allSurplus[allSurplus.length - 1], prev = allSurplus[allSurplus.length - 2];
+      if (last > prev) verdict = 'improving'; else if (last < prev) verdict = 'declining';
+    }
+    var verdictLabel = verdict === 'improving' ? '↑ Improving' : verdict === 'declining' ? '↓ Declining' : '→ Stable';
+    var trendSvg = document.getElementById("trendChartSvg");
+    var trendAreaPath = document.getElementById("trendAreaPath");
+    var trendLinePath = document.getElementById("trendLinePath");
+    var trendVerdictEl = document.getElementById("trendVerdict");
+    if (trendSvg && trendAreaPath && trendLinePath) {
+      trendAreaPath.setAttribute('d', areaPoints);
+      trendAreaPath.setAttribute('fill', allSurplus[n - 1] >= 0 ? 'rgba(43,108,176,0.1)' : 'rgba(197,48,48,0.08)');
+      trendLinePath.setAttribute('points', points.join(' '));
+      trendLinePath.setAttribute('stroke', allSurplus[n - 1] >= 0 ? '#2b6cb0' : '#c53030');
+      if (zeroY !== null && zeroY > padTop && zeroY < padTop + chartH) {
+        var line0 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line0.setAttribute('x1', padLeft); line0.setAttribute('y1', zeroY); line0.setAttribute('x2', padLeft + chartW); line0.setAttribute('y2', zeroY);
+        line0.setAttribute('stroke', '#e2e8f0'); line0.setAttribute('stroke-width', '1'); line0.setAttribute('stroke-dasharray', '4 2');
+        trendSvg.insertBefore(line0, trendAreaPath);
+      }
+      for (var i = 0; i < n; i++) {
+        var x = padLeft + (n > 1 ? i * xScale : chartW / 2);
+        var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', x); t.setAttribute('y', padTop + chartH + 16); t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', '#718096'); t.setAttribute('font-size', '11');
+        t.textContent = yearLabels[i];
+        trendSvg.appendChild(t);
+      }
+      var step = range <= 2 ? 0.5 : range <= 5 ? 1 : 2;
+      for (var v = Math.ceil(minSur * 2) / 2; v <= maxSur; v += step) {
+        var y = padTop + chartH - (v - minSur) / range * chartH;
+        if (y >= padTop - 2 && y <= padTop + chartH + 2) {
+          var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', padLeft - 6); t.setAttribute('y', y + 3); t.setAttribute('text-anchor', 'end'); t.setAttribute('fill', '#718096'); t.setAttribute('font-size', '11');
+          t.textContent = v % 1 === 0 ? String(v) : v.toFixed(1);
+          trendSvg.appendChild(t);
+        }
+      }
+    }
+    if (trendVerdictEl) {
+      trendVerdictEl.textContent = verdictLabel;
+      trendVerdictEl.className = 'trend-verdict ' + verdict;
+    }
+
+    var revEl = document.getElementById("revenueGrid");
+    revEl.innerHTML = "";
+    var pieColors = ["#2b6cb0", "#38a169", "#dd6b20", "#805ad5", "#718096"];
+    var cx = 100, cy = 100, r = 88;
+    var totalPct = 0;
+    var pieSvg = document.getElementById("revenuePieSvg");
+    var pieLegend = document.getElementById("revenuePieLegend");
+    if (pieSvg && s.revenueBreakdown && s.revenueBreakdown.length) {
+      pieSvg.innerHTML = "";
+      var legendItems = [];
+      for (var i = 0; i < s.revenueBreakdown.length; i++) {
+        var rbi = s.revenueBreakdown[i];
+        var pct = rbi.pct || 0;
+        var a0 = (totalPct / 100) * 2 * Math.PI - Math.PI / 2;
+        totalPct += pct;
+        var a1 = (totalPct / 100) * 2 * Math.PI - Math.PI / 2;
+        var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var large = pct > 50 ? 1 : 0;
+        var d = "M" + cx + "," + cy + " L" + x0 + "," + y0 + " A" + r + "," + r + " 0 " + large + ",1 " + x1 + "," + y1 + " Z";
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', pieColors[i % pieColors.length]);
+        path.setAttribute('d', d);
+        pieSvg.appendChild(path);
+        legendItems.push('<li><span class="swatch" style="background:' + pieColors[i % pieColors.length] + '"></span><span>' + rbi.name + ' (' + rbi.pct + '%)</span></li>');
+      }
+      if (pieLegend) pieLegend.innerHTML = legendItems.join('');
+    } else {
+      if (pieLegend) pieLegend.innerHTML = '';
+      document.getElementById("revenuePieWrap").innerHTML = '<p class="section-empty">Revenue breakdown not available for this period.</p>';
+    }
+    if (s.revenueBreakdown && s.revenueBreakdown.length) {
+      s.revenueBreakdown.forEach(function(r) {
+        var ch = r.change >= 0 ? "up" : "down";
+        var sym = r.change >= 0 ? "↑" : "↓";
+        revEl.innerHTML +=
+        '<div class="revenue-item">' +
+        '<div class="name">' + r.name + '</div>' +
+        '<div class="amount">$' + r.amount + 'M</div>' +
+        '<div class="pct">' + r.pct + '% of revenue</div>' +
+        '<div class="change ' + ch + '">' + sym + ' ' + Math.abs(r.change) + '%</div></div>';
+      });
+    }
+
+    var expenseBreakdown = s.expensesBreakdown && s.expensesBreakdown.length > 0 ? s.expensesBreakdown : (function() {
+      var exp = s.expenses || 0;
+      var ds = (s.debtService != null ? s.debtService : 0);
+      var rest = Math.max(0, exp - ds);
+      var shares = [0.32, 0.26, 0.18, 0.14, 0.10];
+      var names = ["Public safety", "Education", "Infrastructure", "Administration", "Other"];
+      var out = [];
+      var restPct = exp > 0 ? 100 * (rest / exp) : 100;
+      var dsPct = exp > 0 ? Math.round(100 * ds / exp) : 0;
+      for (var i = 0; i < names.length; i++) {
+        var amt = Math.round(rest * shares[i] * 10) / 10;
+        var pctVal = Math.round(restPct * shares[i]);
+        out.push({ name: names[i], amount: amt, pct: pctVal });
+      }
+      if (ds > 0) out.push({ name: "Debt service", amount: Math.round(ds * 10) / 10, pct: dsPct });
+      var sum = 0;
+      out.forEach(function(o) { sum += o.amount; });
+      if (out.length && Math.abs(sum - exp) > 0.01) out[0].amount = Math.round((out[0].amount + (exp - sum)) * 10) / 10;
+      var pctSum = 0;
+      out.forEach(function(o) { pctSum += o.pct; });
+      if (out.length && pctSum !== 100) out[0].pct = out[0].pct + (100 - pctSum);
+      return out;
+    })();
+    var expPieSvg = document.getElementById("expensesPieSvg");
+    var expPieLegend = document.getElementById("expensesPieLegend");
+    var expColors = ["#c53030", "#2b6cb0", "#38a169", "#805ad5", "#dd6b20", "#718096"];
+    if (expPieSvg && expenseBreakdown.length) {
+      expPieSvg.innerHTML = "";
+      totalPct = 0;
+      var expLegendItems = [];
+      for (var i = 0; i < expenseBreakdown.length; i++) {
+        var ebi = expenseBreakdown[i];
+        var pct = ebi.pct || 0;
+        var a0 = (totalPct / 100) * 2 * Math.PI - Math.PI / 2;
+        totalPct += pct;
+        var a1 = (totalPct / 100) * 2 * Math.PI - Math.PI / 2;
+        var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var large = pct > 50 ? 1 : 0;
+        var d = "M" + cx + "," + cy + " L" + x0 + "," + y0 + " A" + r + "," + r + " 0 " + large + ",1 " + x1 + "," + y1 + " Z";
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', expColors[i % expColors.length]);
+        path.setAttribute('d', d);
+        expPieSvg.appendChild(path);
+        expLegendItems.push('<li><span class="swatch" style="background:' + expColors[i % expColors.length] + '"></span><span>' + ebi.name + ' (' + ebi.pct + '%)</span></li>');
+      }
+      if (expPieLegend) expPieLegend.innerHTML = expLegendItems.join('');
+    } else {
+      if (expPieLegend) expPieLegend.innerHTML = '';
+      var expWrap = document.getElementById("expensesPieWrap");
+      if (expWrap) expWrap.innerHTML = '<p class="section-empty">Expenses breakdown not available for this period.</p>';
+    }
+    var expGridEl = document.getElementById("expensesGrid");
+    if (expGridEl) {
+      expGridEl.innerHTML = "";
+      expenseBreakdown.forEach(function(e) {
+        expGridEl.innerHTML +=
+          '<div class="expense-item">' +
+          '<div class="name">' + e.name + '</div>' +
+          '<div class="amount">$' + e.amount + 'M</div>' +
+          '<div class="pct">' + e.pct + '% of expenses</div></div>';
+      });
+    }
+
+    document.getElementById("metricsGrid").innerHTML =
+      '<div class="metric-card"><div class="name">Population</div><div class="value">' + s.population.toLocaleString() + '</div><div class="detail">Est. as of current period</div></div>' +
+      '<div class="metric-card"><div class="name">Population growth</div><div class="value">' + (s.populationGrowth >= 0 ? "+" : "") + s.populationGrowth + '%</div><div class="detail">Year over year</div></div>' +
+      '<div class="metric-card"><div class="name">Order & compliance</div><div class="value">' + s.orderIndex + '</div><div class="detail">Index (0–100), public safety & compliance</div></div>';
+    })();
+  </script>
+</body>
+</html>

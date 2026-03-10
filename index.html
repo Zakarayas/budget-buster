@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Buster — Federal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f0f2f5;
+      color: #1a1d21;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #2c5282;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; color: #1a365d; }
+    .subtitle { font-size: 0.95rem; color: #4a5568; margin-top: 0.25rem; }
+    .period { font-size: 0.85rem; color: #718096; margin-top: 0.25rem; }
+
+    .federal-summary {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .federal-summary .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border-left: 4px solid #2c5282;
+    }
+    .federal-summary .card .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #718096;
+      margin-bottom: 0.35rem;
+    }
+    .federal-summary .card .value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1a202c;
+    }
+    .federal-summary .card:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .breadcrumb {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-bottom: 0.5rem;
+    }
+    .breadcrumb a { color: #2b6cb0; text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { color: #4a5568; }
+
+    .section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a365d;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .states-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .state-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .state-card:hover {
+      border-color: #2b6cb0;
+      box-shadow: 0 2px 8px rgba(43, 108, 176, 0.15);
+    }
+    .state-card .name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1a365d;
+      margin-bottom: 0.75rem;
+    }
+    .state-card .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+    }
+    .state-card .row .key { color: #718096; }
+    .state-card .row .val { font-weight: 600; color: #1a202c; }
+    .state-card .row .val.positive { color: #276749; }
+    .state-card .row .val.negative { color: #c53030; }
+    .state-card .link-hint {
+      font-size: 0.75rem;
+      color: #2b6cb0;
+      margin-top: 0.5rem;
+    }
+    .state-card.flash-yellow { animation: flash-yellow 1.5s ease-in-out infinite; }
+    .state-card.flash-red { animation: flash-red 1.5s ease-in-out infinite; }
+    @keyframes flash-yellow {
+      0%, 100% { background: #f7fafc; box-shadow: 0 0 0 0 rgba(237, 137, 54, 0.4); }
+      50% { background: #fefcbf; box-shadow: 0 0 0 4px rgba(237, 137, 54, 0.25); }
+    }
+    @keyframes flash-red {
+      0%, 100% { background: #f7fafc; box-shadow: 0 0 0 0 rgba(197, 48, 48, 0.4); }
+      50% { background: #fed7d7; box-shadow: 0 0 0 4px rgba(197, 48, 48, 0.3); }
+    }
+
+    @media (max-width: 768px) {
+      .federal-summary { grid-template-columns: 1fr 1fr; }
+    }
+    @media print {
+      body { background: #fff; padding: 0.5rem; }
+      .breadcrumb { margin-bottom: 0.25rem; }
+      .section, .federal-summary .card { break-inside: avoid; }
+      .state-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">Federal</nav>
+    <header>
+      <h1>Budget Buster</h1>
+      <p class="subtitle" id="federalName">Federal — All states</p>
+      <p class="period" id="period">Fiscal period: FY 2025 (YTD)</p>
+    </header>
+
+    <section class="federal-summary" id="federalSummary"></section>
+    <section class="section">
+      <h2 class="section-title">States</h2>
+      <div class="states-grid" id="statesGrid"></div>
+    </section>
+  </div>
+  <script src="data.js"></script>
+  <script>
+    var d = BUDGET_BUSTER_DATA;
+    var federal = d.federal || { name: "United Provinces", period: "FY 2025 (YTD)", states: ["meridian"] };
+    var states = d.states || {};
+    var counties = d.counties || {};
+    var settlements = d.settlements || {};
+    var stateIds = federal.states || Object.keys(states);
+    if (stateIds.length === 0 && d.state) stateIds = ["meridian"];
+
+    var totalPop = 0, totalRev = 0, totalSurplus = 0, totalDebt = 0;
+    stateIds.forEach(function(stId) {
+      var st = states[stId] || d.state;
+      if (!st || !st.counties) return;
+      st.counties.forEach(function(cid) {
+        var c = counties[cid];
+        (c.settlements || []).forEach(function(sid) {
+          var s = settlements[sid];
+          if (s) {
+            totalPop += s.population;
+            totalRev += s.revenue;
+            totalSurplus += s.surplus;
+            totalDebt += (s.debt != null ? s.debt : 0);
+          }
+        });
+      });
+    });
+
+    var revPerCap = totalPop > 0 ? (totalRev * 1e6 / totalPop) : 0;
+    var marginPct = totalRev > 0 ? (totalSurplus / totalRev * 100) : 0;
+
+    document.getElementById("federalName").textContent = federal.name + " — All states";
+    document.getElementById("period").textContent = "Fiscal period: " + (federal.period || "FY 2025 (YTD)");
+    document.title = "Budget Buster — " + federal.name;
+
+    document.getElementById("federalSummary").innerHTML =
+      '<div class="card"><div class="label">States</div><div class="value">' + stateIds.length + '</div></div>' +
+      '<div class="card"><div class="label">Federal population</div><div class="value">' + totalPop.toLocaleString() + '</div></div>' +
+      '<div class="card"><div class="label">Total revenue</div><div class="value">$' + totalRev.toFixed(1) + 'M</div></div>' +
+      '<div class="card"><div class="label">Combined surplus</div><div class="value">$' + totalSurplus.toFixed(1) + 'M</div></div>' +
+      '<div class="card"><div class="label">Total debt</div><div class="value">$' + totalDebt.toFixed(1) + 'M</div></div>' +
+      '<div class="card"><div class="label">Revenue/Capita · Margin %</div><div class="value">$' + Math.round(revPerCap).toLocaleString() + ' · ' + marginPct.toFixed(1) + '%</div></div>';
+
+    var grid = document.getElementById("statesGrid");
+    stateIds.forEach(function(stId) {
+      var st = states[stId] || (stId === "meridian" ? d.state : null);
+      if (!st) return;
+      var ids = st.counties || [];
+      var pop = 0, rev = 0, surplus = 0, debtC = 0;
+      var hasAtRisk = false, hasCritical = false;
+      ids.forEach(function(cid) {
+        var c = counties[cid];
+        (c.settlements || []).forEach(function(sid) {
+          var s = settlements[sid];
+          if (s) {
+            pop += s.population;
+            rev += s.revenue;
+            surplus += s.surplus;
+            debtC += (s.debt != null ? s.debt : 0);
+            if (s.health === "at-risk") hasAtRisk = true;
+            if (s.health === "critical") hasCritical = true;
+          }
+        });
+      });
+      var surplusClass = surplus >= 0 ? "positive" : "negative";
+      var surplusStr = surplus >= 0 ? "+$" + surplus.toFixed(1) + "M" : "-$" + Math.abs(surplus).toFixed(1) + "M";
+      var revPerCapC = pop > 0 ? (rev * 1e6 / pop) : 0;
+      var marginC = rev > 0 ? (surplus / rev * 100) : 0;
+      var card = document.createElement("a");
+      card.className = "state-card";
+      if (hasCritical) card.className += " flash-red";
+      else if (hasAtRisk) card.className += " flash-yellow";
+      card.href = "state.html?st=" + stId;
+      card.innerHTML =
+        '<div class="name">' + st.name + '</div>' +
+        '<div class="row"><span class="key">Counties</span><span class="val">' + ids.length + '</span></div>' +
+        '<div class="row"><span class="key">Population</span><span class="val">' + pop.toLocaleString() + '</span></div>' +
+        '<div class="row"><span class="key">Revenue</span><span class="val">$' + rev.toFixed(1) + 'M</span></div>' +
+        '<div class="row"><span class="key">Surplus</span><span class="val ' + surplusClass + '">' + surplusStr + '</span></div>' +
+        '<div class="row"><span class="key">Rev/capita</span><span class="val">$' + Math.round(revPerCapC).toLocaleString() + '</span></div>' +
+        '<div class="row"><span class="key">Margin · Debt</span><span class="val">' + marginC.toFixed(1) + '% · $' + debtC.toFixed(1) + 'M</span></div>' +
+        '<div class="link-hint">View state →</div>';
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
